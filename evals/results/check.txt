@@ -1,0 +1,32 @@
+PASS  comment-author-unsaved-comment (#61681)
+      6.6: reproduced - Error: Object of class WP_Comment could not be converted to string
+      6.6.1: not_reproduced - get_comment_author() returned 'Ana'
+PASS  export-null-meta-value (#64347)
+      6.9: reproduced - TypeError: wp_is_valid_utf8(): Argument #1 ($bytes) must be of type string, null given, called in /wordpress/wp-admin/includes/export.php on line 246
+      6.9.1: not_reproduced - Export finished, 16331 bytes of XML
+PASS  localize-script-early (#60862)
+      6.5.2: reproduced - earlyData is missing from wp-util. Return value: false. Warnings: [{"level":"Notice","message":"Function wp_localize_script was called incorrectly. Scripts and styles should not be registered or enque
+      6.5.3: not_reproduced - earlyData was added to wp-util
+PASS  load-textdomain-null-domain (#60888)
+      6.5.2: reproduced - TypeError: WP_Translation_Controller::load_file(): Argument #2 ($textdomain) must be of type string, null given, called in /wordpress/wp-includes/l10n.php on line 838
+      6.5.3: not_reproduced - No PHP messages; load_plugin_textdomain() returned false
+PASS  rest-format-param-pages (#62646)
+      6.7.1: reproduced - TypeError: in_array(): Argument #2 ($haystack) must be of type array, string given
+      6.7.2: not_reproduced - Status 200 with 2 pages
+PASS  block-template-cpt-underscore (#62523)
+      6.7.1: reproduced - WP_Error: Template names must contain a namespace prefix. Example: my-plugin//my-custom-template
+      6.7.2: not_reproduced - Registered twentytwentyfive//single-event_listing
+PASS  rest-posts-sticky-first (#63307)
+      6.8: reproduced - The sticky post from 2020 is first in /wp/v2/posts
+      6.8.1: not_reproduced - First post: Brand new
+PASS  bulk-edit-resets-categories (#59837)
+      6.4: reproduced - After bulk edit: A in [1], B in [1] (expected 2 and 3)
+      6.4.1: not_reproduced - Categories kept: A [2], B [3]
+PASS  rest-index-site-logo (#59935)
+      6.4.1: reproduced - Missing from the index: site_logo, site_icon, site_icon_url
+      6.4.2: not_reproduced - Index has site_logo, site_icon and site_icon_url
+PASS  theme-directory-ignores-later-filter (#59847)
+      6.4.1: reproduced - get_stylesheet() is twentytwentytwo but get_stylesheet_directory() points to twentytwentyfour
+      6.4.2: not_reproduced - get_stylesheet_directory() points to twentytwentytwo
+
+10/10 reference repros reproduce on the affected version and not on the fixed one

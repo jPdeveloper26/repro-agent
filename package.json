@@ -1,0 +1,27 @@
+{
+  "name": "repro-agent",
+  "version": "0.1.0",
+  "description": "Turns WordPress bug reports into verified WordPress Playground blueprints, with an eval set of real core bugs",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "repro": "node src/cli.ts",
+    "check": "node evals/check.ts",
+    "eval": "node evals/run.ts",
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@wp-playground/blueprints": "^3.1.72",
+    "@wp-playground/cli": "^3.1.72",
+    "fflate": "^0.8.4"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}
