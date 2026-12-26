@@ -80,7 +80,16 @@ export async function runAttempt(attempt: Attempt, options: RunOptions = {}): Pr
             durationMs: Date.now() - started,
         };
     } finally {
-        rmSync(work, { recursive: true, force: true });
+        cleanUp(work);
+    }
+}
+
+// Windows can hold files for a moment after Playground exits; retry, and never let cleanup fail a run.
+function cleanUp(dir: string): void {
+    try {
+        rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
+    } catch (error) {
+        console.error(`Note: could not remove the temporary folder ${dir} (${(error as NodeJS.ErrnoException).code ?? error}). It is safe to delete it later.`);
     }
 }
 
