@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -38,6 +38,7 @@ export async function runAttempt(attempt: Attempt, options: RunOptions = {}): Pr
     }
 
     const source = options.source ?? "cache";
+    sweepLeftovers();
     const work = mkdtempSync(join(tmpdir(), "repro-"));
     try {
         const outDir = join(work, "out");
@@ -84,12 +85,36 @@ export async function runAttempt(attempt: Attempt, options: RunOptions = {}): Pr
     }
 }
 
-// Windows can hold files for a moment after Playground exits; retry, and never let cleanup fail a run.
-function cleanUp(dir: string): void {
+// Windows can hold files for a moment after Playground exits (often antivirus scanning the
+// fresh WordPress copy); retry, and never let cleanup fail a run.
+function cleanUp(dir: string): boolean {
     try {
         rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
-    } catch (error) {
-        console.error(`Note: could not remove the temporary folder ${dir} (${(error as NodeJS.ErrnoException).code ?? error}). It is safe to delete it later.`);
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+// Folders that couldn't be removed right after a run are usually free a minute later,
+// so each run first removes leftovers older than five minutes.
+let warned = false;
+function sweepLeftovers(): void {
+    const cutoff = Date.now() - 5 * 60_000;
+    let stuck = 0;
+    for (const name of readdirSync(tmpdir())) {
+        if (!name.startsWith("repro-")) continue;
+        const dir = join(tmpdir(), name);
+        try {
+            if (statSync(dir).mtimeMs > cutoff) continue;
+        } catch {
+            continue;
+        }
+        if (!cleanUp(dir)) stuck++;
+    }
+    if (stuck && !warned) {
+        warned = true;
+        console.error(`Note: ${stuck} old repro- folder(s) in ${tmpdir()} could not be removed yet. Something is keeping them open.`);
     }
 }
 
