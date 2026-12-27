@@ -112,3 +112,28 @@ test("repeats can be allowed, as in version 0.1.0", async () => {
     assert.equal(result.runs, 2);
     assert.equal(result.repeatsRefused, 0);
 });
+
+test("an agent that keeps resending a refused attempt is stopped as stuck", async () => {
+    const replies = [call("try_repro", attempt, "a")];
+    for (let i = 0; i < 10; i++) replies.push(call("try_repro", attempt, `r${i}`));
+    const provider = scripted(replies);
+    const result = await reproduce("report", { provider, run: fakeRun("probe_crashed") });
+    assert.equal(result.stoppedBy, "stuck");
+    assert.equal(result.runs, 1);
+    assert.equal(result.repeatsRefused, 3);
+    assert.equal(result.steps, 4);
+});
+
+test("a real change resets the stuck counter", async () => {
+    const provider = scripted([
+        call("try_repro", attempt, "a"),
+        call("try_repro", attempt, "b"),
+        call("try_repro", attempt, "c"),
+        call("try_repro", { ...attempt, wp: "6.6.1" }, "d"),
+        call("try_repro", { ...attempt, wp: "6.6.1" }, "e"),
+        { text: "Giving up.", toolCalls: [], usage: { input: 1, output: 1 } },
+    ]);
+    const result = await reproduce("report", { provider, run: fakeRun("not_reproduced") });
+    assert.equal(result.stoppedBy, "gave_up");
+    assert.equal(result.repeatsRefused, 3);
+});

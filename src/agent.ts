@@ -8,6 +8,8 @@ export interface AgentOptions {
     maxSteps?: number;
     maxRuns?: number;
     allowRepeats?: boolean;
+    // Stop a case after this many refused repeats in a row (default 3).
+    maxConsecutiveRepeats?: number;
     maxInputTokens?: number;
     run?: Runner;
     runOptions?: RunOptions;
@@ -24,7 +26,7 @@ export interface AgentResult {
     steps: number;
     runs: number;
     repeatsRefused: number;
-    stoppedBy: "accepted" | "gave_up" | "max_steps" | "token_budget" | "provider_error";
+    stoppedBy: "accepted" | "gave_up" | "stuck" | "max_steps" | "token_budget" | "provider_error";
     usage: { input: number; output: number };
     transcript: ChatMessage[];
 }
@@ -76,6 +78,7 @@ export async function reproduce(report: string, options: AgentOptions): Promise<
         messages.push({ role: "tool", results });
 
         if (tools.state.accepted) return done("accepted", step);
+        if (tools.state.consecutiveRefusals >= (options.maxConsecutiveRepeats ?? 3)) return done("stuck", step);
         if (usage.input > maxInputTokens) return done("token_budget", step);
     }
     return done("max_steps", maxSteps);

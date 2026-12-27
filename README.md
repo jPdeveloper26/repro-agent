@@ -43,7 +43,7 @@ An attempt has four parts:
 
 The probe runs inside a wrapper ([src/probe.ts](src/probe.ts)) that records PHP warnings, notices and fatal errors, with line numbers in the probe's own terms, so the agent sees what actually happened. An uncaught error is reported as a broken probe, not as a reproduction.
 
-An attempt that already ran without reproducing is not run again: the agent is told which run it repeats and asked to change something. The first baseline showed why. Qwen3 8B sent the same failing attempt up to 16 times, using its whole budget. `--allow-repeats` restores the old behavior for comparisons.
+An attempt that already ran without reproducing is not run again: the agent is told which run it repeats and asked to change something. The first baseline showed why. Qwen3 8B sent the same failing attempt up to 16 times, using its whole budget. After three refused repeats in a row the case stops as "stuck": in the first rerun with the guard, the same model ignored 26 refusals in a row until it hit the turn limit. `--allow-repeats` restores the 0.1.0 behavior for comparisons.
 
 ### Keeping reproductions honest
 

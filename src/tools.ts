@@ -71,6 +71,8 @@ export interface Submission extends Attempt {
 export interface ToolState {
     runs: number;
     repeatsRefused: number;
+    // Refused repeats in a row; reset by any attempt that actually runs.
+    consecutiveRefusals: number;
     accepted?: { submission: Submission; result: RunResult };
 }
 
@@ -101,7 +103,7 @@ export function attemptKey(attempt: Attempt): string {
 export function createToolHandler(options: { run?: Runner; runOptions?: RunOptions; maxRuns?: number; allowRepeats?: boolean } = {}) {
     const run = options.run ?? runAttempt;
     const maxRuns = options.maxRuns ?? 15;
-    const state: ToolState = { runs: 0, repeatsRefused: 0 };
+    const state: ToolState = { runs: 0, repeatsRefused: 0, consecutiveRefusals: 0 };
     const history = new Map<string, { run: number; verdict: string }>();
 
     async function handle(name: string, input: Record<string, unknown>): Promise<{ text: string; isError: boolean }> {
@@ -120,6 +122,7 @@ export function createToolHandler(options: { run?: Runner; runOptions?: RunOptio
                 // without using a run. Submitting one that did reproduce is fine.
                 if (previous && previous.verdict !== "reproduced" && !options.allowRepeats) {
                     state.repeatsRefused++;
+                    state.consecutiveRefusals++;
                     return {
                         text: `Not run: this is the same attempt as run ${previous.run}, which gave "${previous.verdict}". Running it again gives the same result. Read that run's output, then change the probe, the setup steps or the version.`,
                         isError: true,
@@ -127,6 +130,7 @@ export function createToolHandler(options: { run?: Runner; runOptions?: RunOptio
                 }
                 if (state.runs >= maxRuns) return { text: `The budget of ${maxRuns} runs is used up. Stop and explain what you found.`, isError: true };
                 state.runs++;
+                state.consecutiveRefusals = 0;
                 const result = await run(attempt, options.runOptions ?? {});
                 if (result.verdict !== "invalid") history.set(key, { run: state.runs, verdict: result.verdict });
                 const text = formatResult(result);

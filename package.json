@@ -1,6 +1,6 @@
 {
   "name": "repro-agent",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Turns WordPress bug reports into verified WordPress Playground blueprints, with an eval set of real core bugs",
   "type": "module",
   "license": "MIT",
