@@ -1,0 +1,67 @@
+{
+  "model": "ollama:qwen3:8b",
+  "summary": "resolved 0/10, accepted 1, clean on fixed version 0",
+  "scores": [
+    {
+      "id": "comment-author-unsaved-comment",
+      "accepted": false,
+      "cleanOnFixed": false,
+      "resolved": false
+    },
+    {
+      "id": "export-null-meta-value",
+      "accepted": false,
+      "cleanOnFixed": false,
+      "resolved": false
+    },
+    {
+      "id": "localize-script-early",
+      "accepted": false,
+      "cleanOnFixed": false,
+      "resolved": false
+    },
+    {
+      "id": "load-textdomain-null-domain",
+      "accepted": false,
+      "cleanOnFixed": false,
+      "resolved": false
+    },
+    {
+      "id": "rest-format-param-pages",
+      "accepted": false,
+      "cleanOnFixed": false,
+      "resolved": false
+    },
+    {
+      "id": "block-template-cpt-underscore",
+      "accepted": false,
+      "cleanOnFixed": false,
+      "resolved": false
+    },
+    {
+      "id": "rest-posts-sticky-first",
+      "accepted": false,
+      "cleanOnFixed": false,
+      "resolved": false
+    },
+    {
+      "id": "bulk-edit-resets-categories",
+      "accepted": false,
+      "cleanOnFixed": false,
+      "resolved": false
+    },
+    {
+      "id": "rest-index-site-logo",
+      "accepted": true,
+      "cleanOnFixed": false,
+      "resolved": false,
+      "fixedVerdict": "reproduced"
+    },
+    {
+      "id": "theme-directory-ignores-later-filter",
+      "accepted": false,
+      "cleanOnFixed": false,
+      "resolved": false
+    }
+  ]
+}

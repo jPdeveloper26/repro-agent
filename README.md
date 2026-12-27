@@ -68,7 +68,9 @@ Ten real WordPress core bugs, each fixed in a point release. The reports are wri
 
 `npm run check` runs every reference on both versions. Current result: **10/10** reproduce on the affected release and come back clean on the fixed one ([evals/results/check.txt](evals/results/check.txt)). Writing them caught three mistakes in the first drafts, now fixed: a check on the wrong script handle (WordPress stores jQuery's data on `jquery-core`), an admin helper that isn't loaded outside wp-admin, and a first theme repro that didn't trigger the bug at all.
 
-No model has been scored on the set yet. Results will be added to `evals/results/` as they are run.
+### First baseline: Qwen3 8B
+
+Run locally on CPU through Ollama: **resolved 0 of 10** ([write-up](evals/results/baseline-qwen3-8b.md)). Of 107 attempts it made, only 32 were different from an earlier one: in four cases it sent the same failing attempt 14 to 16 times. Its one accepted reproduction was a probe that never made the request it claimed to check, so it said "reproduced" on the fixed release too, and the hidden check rejected it. The run also exposed four harness problems, fixed in the next version.
 
 ## Usage
 

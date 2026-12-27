@@ -1,0 +1,305 @@
+{
+  "case": "rest-format-param-pages",
+  "ticket": "https://core.trac.wordpress.org/ticket/62646",
+  "model": "ollama:qwen3:8b",
+  "score": {
+    "accepted": false,
+    "cleanOnFixed": false,
+    "resolved": false
+  },
+  "stoppedBy": "gave_up",
+  "runs": 0,
+  "steps": 12,
+  "usage": {
+    "input": 21960,
+    "output": 473
+  },
+  "seconds": 659,
+  "finalText": "It seems that the string \"format=standard\" is not present in any of the WordPress core versions from 5.6 to 6.7. This suggests that the issue might not be related to a direct string match in the core code. \n\nGiven that the bug report mentions a 500 error when sending `?format=standard` on every REST collection request, it's likely related to how WordPress handles this query parameter in the REST API. \n\nI will now create a reproduction attempt to test this behavior. I'll use WordPress 6.7 as the version mentioned in the report and PHP 8.2. The probe will send a request to the `/wp-json/wp/v2/pages` endpoint with the `format=standard` query parameter and check for a 500 error. \n\nLet's proceed with the attempt.",
+  "transcript": [
+    {
+      "role": "user",
+      "text": "Bug report:\n\nSince 6.7 a headless frontend that sends ?format=standard on every REST collection request\ngets a 500 error from /wp-json/wp/v2/pages."
+    },
+    {
+      "role": "assistant",
+      "text": "",
+      "toolCalls": [
+        {
+          "id": "call_60",
+          "name": "search_core",
+          "input": {
+            "wp": "6.7",
+            "pattern": "format=standard"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "results": [
+        {
+          "id": "call_60",
+          "name": "search_core",
+          "text": "No matches for \"format=standard\" in WordPress 6.7.",
+          "isError": false
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "text": "",
+      "toolCalls": [
+        {
+          "id": "call_61",
+          "name": "search_core",
+          "input": {
+            "pattern": "format=standard",
+            "wp": "6.6"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "results": [
+        {
+          "id": "call_61",
+          "name": "search_core",
+          "text": "No matches for \"format=standard\" in WordPress 6.6.",
+          "isError": false
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "text": "",
+      "toolCalls": [
+        {
+          "id": "call_62",
+          "name": "search_core",
+          "input": {
+            "pattern": "format=standard",
+            "wp": "6.5"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "results": [
+        {
+          "id": "call_62",
+          "name": "search_core",
+          "text": "No matches for \"format=standard\" in WordPress 6.5.",
+          "isError": false
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "text": "",
+      "toolCalls": [
+        {
+          "id": "call_63",
+          "name": "search_core",
+          "input": {
+            "pattern": "format=standard",
+            "wp": "6.4"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "results": [
+        {
+          "id": "call_63",
+          "name": "search_core",
+          "text": "No matches for \"format=standard\" in WordPress 6.4.",
+          "isError": false
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "text": "",
+      "toolCalls": [
+        {
+          "id": "call_64",
+          "name": "search_core",
+          "input": {
+            "pattern": "format=standard",
+            "wp": "6.3"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "results": [
+        {
+          "id": "call_64",
+          "name": "search_core",
+          "text": "No matches for \"format=standard\" in WordPress 6.3.",
+          "isError": false
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "text": "",
+      "toolCalls": [
+        {
+          "id": "call_65",
+          "name": "search_core",
+          "input": {
+            "pattern": "format=standard",
+            "wp": "6.2"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "results": [
+        {
+          "id": "call_65",
+          "name": "search_core",
+          "text": "No matches for \"format=standard\" in WordPress 6.2.",
+          "isError": false
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "text": "",
+      "toolCalls": [
+        {
+          "id": "call_66",
+          "name": "search_core",
+          "input": {
+            "wp": "6.1",
+            "pattern": "format=standard"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "results": [
+        {
+          "id": "call_66",
+          "name": "search_core",
+          "text": "No matches for \"format=standard\" in WordPress 6.1.",
+          "isError": false
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "text": "",
+      "toolCalls": [
+        {
+          "id": "call_67",
+          "name": "search_core",
+          "input": {
+            "pattern": "format=standard",
+            "wp": "5.9"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "results": [
+        {
+          "id": "call_67",
+          "name": "search_core",
+          "text": "No matches for \"format=standard\" in WordPress 5.9.",
+          "isError": false
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "text": "",
+      "toolCalls": [
+        {
+          "id": "call_68",
+          "name": "search_core",
+          "input": {
+            "pattern": "format=standard",
+            "wp": "5.8"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "results": [
+        {
+          "id": "call_68",
+          "name": "search_core",
+          "text": "No matches for \"format=standard\" in WordPress 5.8.",
+          "isError": false
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "text": "",
+      "toolCalls": [
+        {
+          "id": "call_69",
+          "name": "search_core",
+          "input": {
+            "wp": "5.7",
+            "pattern": "format=standard"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "results": [
+        {
+          "id": "call_69",
+          "name": "search_core",
+          "text": "No matches for \"format=standard\" in WordPress 5.7.",
+          "isError": false
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "text": "",
+      "toolCalls": [
+        {
+          "id": "call_70",
+          "name": "search_core",
+          "input": {
+            "pattern": "format=standard",
+            "wp": "5.6"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "results": [
+        {
+          "id": "call_70",
+          "name": "search_core",
+          "text": "No matches for \"format=standard\" in WordPress 5.6.",
+          "isError": false
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "text": "It seems that the string \"format=standard\" is not present in any of the WordPress core versions from 5.6 to 6.7. This suggests that the issue might not be related to a direct string match in the core code. \n\nGiven that the bug report mentions a 500 error when sending `?format=standard` on every REST collection request, it's likely related to how WordPress handles this query parameter in the REST API. \n\nI will now create a reproduction attempt to test this behavior. I'll use WordPress 6.7 as the version mentioned in the report and PHP 8.2. The probe will send a request to the `/wp-json/wp/v2/pages` endpoint with the `format=standard` query parameter and check for a 500 error. \n\nLet's proceed with the attempt.",
+      "toolCalls": []
+    }
+  ]
+}
