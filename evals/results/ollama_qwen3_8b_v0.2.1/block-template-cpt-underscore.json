@@ -1,0 +1,204 @@
+{
+  "case": "block-template-cpt-underscore",
+  "ticket": "https://core.trac.wordpress.org/ticket/62523",
+  "model": "ollama:qwen3:8b",
+  "score": {
+    "accepted": true,
+    "cleanOnFixed": true,
+    "resolved": true,
+    "fixedVerdict": "not_reproduced"
+  },
+  "stoppedBy": "accepted",
+  "runs": 2,
+  "repeatsRefused": 0,
+  "steps": 6,
+  "usage": {
+    "input": 17977,
+    "output": 536
+  },
+  "seconds": 448,
+  "submission": {
+    "wp": "6.7.1",
+    "php": "8.2",
+    "steps": [],
+    "probe": "$template_name = 'myplugin//single-event_listing';\n$registry = WP_Block_Templates_Registry::get_instance();\n$result = $registry->register($template_name, array('post_types' => array('event_listing')));\nif (is_wp_error($result)) {\n    repro_result(true, 'Error: ' . $result->get_error_message());\n} else {\n    repro_result(false, 'Template registered successfully');\n}",
+    "summary": "The register_block_template function returns a WP_Error when attempting to register a template with a namespace prefix that does not follow the expected format. The reported template name 'myplugin//single-event_listing' is invalid because it does not use a hyphen in the namespace, while the error message suggests the correct format is 'my-plugin//my-custom-template'."
+  },
+  "evidence": "Error: Template names must contain a namespace prefix. Example: my-plugin//my-custom-template",
+  "fixedRun": {
+    "verdict": "not_reproduced",
+    "evidence": "Template registered successfully",
+    "warnings": [],
+    "wp": "6.7.2",
+    "php": "8.2.36",
+    "durationMs": 55406
+  },
+  "finalText": "",
+  "transcript": [
+    {
+      "role": "user",
+      "text": "Bug report:\n\nregister_block_template() refuses to register a single template for our custom post type\n\"event_listing\". It returns a WP_Error saying template names must contain a namespace prefix, but ours has\none: \"myplugin//single-event_listing\". WordPress 6.7.1."
+    },
+    {
+      "role": "assistant",
+      "text": "",
+      "toolCalls": [
+        {
+          "id": "call_50",
+          "name": "read_core_file",
+          "input": {
+            "wp": "6.7.1",
+            "path": "wp-includes/block-template-registry.php",
+            "start_line": 1,
+            "end_line": 250
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "results": [
+        {
+          "id": "call_50",
+          "name": "read_core_file",
+          "text": "No file wp-includes/block-template-registry.php in WordPress 6.7.1.",
+          "isError": false
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "text": "",
+      "toolCalls": [
+        {
+          "id": "call_51",
+          "name": "search_core",
+          "input": {
+            "pattern": "register_block_template",
+            "wp": "6.7.1"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "results": [
+        {
+          "id": "call_51",
+          "name": "search_core",
+          "text": "2 matches for \"register_block_template\" in WordPress 6.7.1:\nwp-includes/block-template.php:380: function register_block_template( $template_name, $args = array() ) {\nwp-includes/block-template.php:393: function unregister_block_template( $template_name ) {",
+          "isError": false
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "text": "",
+      "toolCalls": [
+        {
+          "id": "call_52",
+          "name": "read_core_file",
+          "input": {
+            "end_line": 250,
+            "path": "wp-includes/block-template.php",
+            "start_line": 380,
+            "wp": "6.7.1"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "results": [
+        {
+          "id": "call_52",
+          "name": "read_core_file",
+          "text": "wp-includes/block-template.php (WordPress 6.7.1), lines 380-396 of 396:\n  380  function register_block_template( $template_name, $args = array() ) {\n  381  \treturn WP_Block_Templates_Registry::get_instance()->register( $template_name, $args );\n  382  }\n  383  \n  384  /**\n  385   * Unregister a block template.\n  386   *\n  387   * @since 6.7.0\n  388   *\n  389   * @param string $template_name Template name in the form of `plugin_uri//template_name`.\n  390   * @return WP_Block_Template|WP_Error The unregistered template object on success, WP_Error object on failure or if the\n  391   *                                    template doesn't exist.\n  392   */\n  393  function unregister_block_template( $template_name ) {\n  394  \treturn WP_Block_Templates_Registry::get_instance()->unregister( $template_name );\n  395  }\n  396  ",
+          "isError": false
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "text": "",
+      "toolCalls": [
+        {
+          "id": "call_53",
+          "name": "read_core_file",
+          "input": {
+            "end_line": 250,
+            "path": "wp-includes/class-wp-block-templates-registry.php",
+            "start_line": 1,
+            "wp": "6.7.1"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "results": [
+        {
+          "id": "call_53",
+          "name": "read_core_file",
+          "text": "wp-includes/class-wp-block-templates-registry.php (WordPress 6.7.1), lines 1-250 of 257:\n    1  <?php\n    2  /**\n    3   * Templates registry functions.\n    4   *\n    5   * @package WordPress\n    6   * @since 6.7.0\n    7   */\n    8  \n    9  /**\n   10   * Core class used for interacting with templates.\n   11   *\n   12   * @since 6.7.0\n   13   */\n   14  final class WP_Block_Templates_Registry {\n   15  \t/**\n   16  \t * Registered templates, as `$name => $instance` pairs.\n   17  \t *\n   18  \t * @since 6.7.0\n   19  \t * @var WP_Block_Template[] $registered_block_templates Registered templates.\n   20  \t */\n   21  \tprivate $registered_templates = array();\n   22  \n   23  \t/**\n   24  \t * Container for the main instance of the class.\n   25  \t *\n   26  \t * @since 6.7.0\n   27  \t * @var WP_Block_Templates_Registry|null\n   28  \t */\n   29  \tprivate static $instance = null;\n   30  \n   31  \t/**\n   32  \t * Registers a template.\n   33  \t *\n   34  \t * @since 6.7.0\n   35  \t *\n   36  \t * @param string $template_name Template name including namespace.\n   37  \t * @param array  $args          Optional. Array of template arguments.\n   38  \t * @return WP_Block_Template|WP_Error The registered template on success, or WP_Error on failure.\n   39  \t */\n   40  \tpublic function register( $template_name, $args = array() ) {\n   41  \n   42  \t\t$template = null;\n   43  \n   44  \t\t$error_message = '';\n   45  \t\t$error_code    = '';\n   46  \n   47  \t\tif ( ! is_string( $template_name ) ) {\n   48  \t\t\t$error_message = __( 'Template names must be strings.' );\n   49  \t\t\t$error_code    = 'template_name_no_string';\n   50  \t\t} elseif ( preg_match( '/[A-Z]+/', $template_name ) ) {\n   51  \t\t\t$error_message = __( 'Template names must not contain uppercase characters.' );\n   52  \t\t\t$error_code    = 'template_name_no_uppercase';\n   53  \t\t} elseif ( ! preg_match( '/^[a-z0-9-]+\\/\\/[a-z0-9-]+$/', $template_name ) ) {\n   54  \t\t\t$error_message = __( 'Template names must contain a namespace prefix. Example: my-plugin//my-custom-template' );\n   55  \t\t\t$error_code    = 'template_no_prefix';\n   56  \t\t} elseif ( $this->is_registered( $template_name ) ) {\n   57  \t\t\t/* translators: %s: Template name. */\n   58  \t\t\t$error_message = sprintf( __( 'Template \"%s\" is already registered.' ), $template_name );\n   59  \t\t\t$error_code    = 'template_already_registered';\n   60  \t\t}\n   61  \n   62  \t\tif ( $error_message ) {\n   63  \t\t\t_doing_it_wrong(\n   64  \t\t\t\t__METHOD__,\n   65  \t\t\t\t$error_message,\n   66  \t\t\t\t'6.7.0'\n   67  \t\t\t);\n   68  \t\t\treturn new WP_Error( $error_code, $error_message );\n   69  \t\t}\n   70  \n   71  \t\tif ( ! $template ) {\n   72  \t\t\t$theme_name             = get_stylesheet();\n   73  \t\t\tlist( $plugin, $slug )  = explode( '//', $template_name );\n   74  \t\t\t$default_template_types = get_default_block_template_types();\n   75  \n   76  \t\t\t$template              = new WP_Block_Template();\n   77  \t\t\t$template->id          = $theme_name . '//' . $slug;\n   78  \t\t\t$template->theme       = $theme_name;\n   79  \t\t\t$template->plugin      = $plugin;\n   80  \t\t\t$template->author      = null;\n   81  \t\t\t$template->content     = isset( $args['content'] ) ? $args['content'] : '';\n   82  \t\t\t$template->source      = 'plugin';\n   83  \t\t\t$template->slug        = $slug;\n   84  \t\t\t$template->type        = 'wp_template';\n   85  \t\t\t$template->title       = isset( $args['title'] ) ? $args['title'] : $template_name;\n   86  \t\t\t$template->description = isset( $args['description'] ) ? $args['description'] : '';\n   87  \t\t\t$template->status      = 'publish';\n   88  \t\t\t$template->origin      = 'plugin';\n   89  \t\t\t$template->is_custom   = ! isset( $default_template_types[ $template_name ] );\n   90  \t\t\t$template->post_types  = isset( $args['post_types'] ) ? $args['post_types'] : array();\n   91  \t\t}\n   92  \n   93  \t\t$this->registered_templates[ $template_name ] = $template;\n   94  \n   95  \t\treturn $template;\n   96  \t}\n   97  \n   98  \t/**\n   99  \t * Retrieves all registered templates.\n  100  \t *\n  101  \t * @since 6.7.0\n  102  \t *\n  103  \t * @return WP_Block_Template[] Associative array of `$template_name => $template` pairs.\n  104  \t */\n  105  \tpublic function get_all_registered() {\n  106  \t\treturn $this->registered_templates;\n  107  \t}\n  108  \n  109  \t/**\n  110  \t * Retrieves a registered template by its name.\n  111  \t *\n  112  \t * @since 6.7.0\n  113  \t *\n  114  \t * @param string $template_name Template name including namespace.\n  115  \t * @return WP_Block_Template|null The registered template, or null if it is not registered.\n  116  \t */\n  117  \tpublic function get_registered( $template_name ) {\n  118  \t\tif ( ! $this->is_registered( $template_name ) ) {\n  119  \t\t\treturn null;\n  120  \t\t}\n  121  \n  122  \t\treturn $this->registered_templates[ $template_name ];\n  123  \t}\n  124  \n  125  \t/**\n  126  \t * Retrieves a registered template by its slug.\n  127  \t *\n  128  \t * @since 6.7.0\n  129  \t *\n  130  \t * @param string $template_slug Slug of the template.\n  131  \t * @return WP_Block_Template|null The registered template, or null if it is not registered.\n  132  \t */\n  133  \tpublic function get_by_slug( $template_slug ) {\n  134  \t\t$all_templates = $this->get_all_registered();\n  135  \n  136  \t\tif ( ! $all_templates ) {\n  137  \t\t\treturn null;\n  138  \t\t}\n  139  \n  140  \t\tforeach ( $all_templates as $template ) {\n  141  \t\t\tif ( $template->slug === $template_slug ) {\n  142  \t\t\t\treturn $template;\n  143  \t\t\t}\n  144  \t\t}\n  145  \n  146  \t\treturn null;\n  147  \t}\n  148  \n  149  \t/**\n  150  \t * Retrieves registered templates matching a query.\n  151  \t *\n  152  \t * @since 6.7.0\n  153  \t *\n  154  \t * @param array  $query {\n  155  \t *     Arguments to retrieve templates. Optional, empty by default.\n  156  \t *\n  157  \t *     @type string[] $slug__in     List of slugs to include.\n  158  \t *     @type string[] $slug__not_in List of slugs to skip.\n  159  \t *     @type string   $post_type    Post type to get the templates for.\n  160  \t * }\n  161  \t * @return WP_Block_Template[] Associative array of `$template_name => $template` pairs.\n  162  \t */\n  163  \tpublic function get_by_query( $query = array() ) {\n  164  \t\t$all_templates = $this->get_all_registered();\n  165  \n  166  \t\tif ( ! $all_templates ) {\n  167  \t\t\treturn array();\n  168  \t\t}\n  169  \n  170  \t\t$query            = wp_parse_args(\n  171  \t\t\t$query,\n  172  \t\t\tarray(\n  173  \t\t\t\t'slug__in'     => array(),\n  174  \t\t\t\t'slug__not_in' => array(),\n  175  \t\t\t\t'post_type'    => '',\n  176  \t\t\t)\n  177  \t\t);\n  178  \t\t$slugs_to_include = $query['slug__in'];\n  179  \t\t$slugs_to_skip    = $query['slug__not_in'];\n  180  \t\t$post_type        = $query['post_type'];\n  181  \n  182  \t\t$matching_templates = array();\n  183  \t\tforeach ( $all_templates as $template_name => $template ) {\n  184  \t\t\tif ( $slugs_to_include && ! in_array( $template->slug, $slugs_to_include, true ) ) {\n  185  \t\t\t\tcontinue;\n  186  \t\t\t}\n  187  \n  188  \t\t\tif ( $slugs_to_skip && in_array( $template->slug, $slugs_to_skip, true ) ) {\n  189  \t\t\t\tcontinue;\n  190  \t\t\t}\n  191  \n  192  \t\t\tif ( $post_type && ! in_array( $post_type, $template->post_types, true ) ) {\n  193  \t\t\t\tcontinue;\n  194  \t\t\t}\n  195  \n  196  \t\t\t$matching_templates[ $template_name ] = $template;\n  197  \t\t}\n  198  \n  199  \t\treturn $matching_templates;\n  200  \t}\n  201  \n  202  \t/**\n  203  \t * Checks if a template is registered.\n  204  \t *\n  205  \t * @since 6.7.0\n  206  \t *\n  207  \t * @param string $template_name Template name.\n  208  \t * @return bool True if the template is registered, false otherwise.\n  209  \t */\n  210  \tpublic function is_registered( $template_name ) {\n  211  \t\treturn isset( $this->registered_templates[ $template_name ] );\n  212  \t}\n  213  \n  214  \t/**\n  215  \t * Unregisters a template.\n  216  \t *\n  217  \t * @since 6.7.0\n  218  \t *\n  219  \t * @param string $template_name Template name including namespace.\n  220  \t * @return WP_Block_Template|WP_Error The unregistered template on success, or WP_Error on failure.\n  221  \t */\n  222  \tpublic function unregister( $template_name ) {\n  223  \t\tif ( ! $this->is_registered( $template_name ) ) {\n  224  \t\t\t_doing_it_wrong(\n  225  \t\t\t\t__METHOD__,\n  226  \t\t\t\t/* translators: %s: Template name. */\n  227  \t\t\t\tsprintf( __( 'Template \"%s\" is not registered.' ), $template_name ),\n  228  \t\t\t\t'6.7.0'\n  229  \t\t\t);\n  230  \t\t\t/* translators: %s: Template name. */\n  231  \t\t\treturn new WP_Error( 'template_not_registered', __( 'Template \"%s\" is not registered.' ) );\n  232  \t\t}\n  233  \n  234  \t\t$unregistered_template = $this->registered_templates[ $template_name ];\n  235  \t\tunset( $this->registered_templates[ $template_name ] );\n  236  \n  237  \t\treturn $unregistered_template;\n  238  \t}\n  239  \n  240  \t/**\n  241  \t * Utility method to retrieve the main instance of the class.\n  242  \t *\n  243  \t * The instance will be created if it does not exist yet.\n  244  \t *\n  245  \t * @since 6.7.0\n  246  \t *\n  247  \t * @return WP_Block_Templates_Registry The main instance.\n  248  \t */\n  249  \tpublic static function get_instance() {\n  250  \t\tif ( null === self::$instance ) {",
+          "isError": false
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "text": "",
+      "toolCalls": [
+        {
+          "id": "call_54",
+          "name": "try_repro",
+          "input": {
+            "steps": [],
+            "wp": "6.7.1",
+            "php": "8.2",
+            "probe": "$template_name = 'myplugin//single-event_listing';\n$registry = WP_Block_Templates_Registry::get_instance();\n$result = $registry->register($template_name, array('post_types' => array('event_listing')));\nif (is_wp_error($result)) {\n    repro_result(true, 'Error: ' . $result->get_error_message());\n} else {\n    repro_result(false, 'Template registered successfully');\n}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "results": [
+        {
+          "id": "call_54",
+          "name": "try_repro",
+          "text": "verdict: reproduced\nran on: WordPress 6.7.1, PHP 8.2.36\nevidence: Error: Template names must contain a namespace prefix. Example: my-plugin//my-custom-template\nPHP warnings/notices during the probe:\n  Notice: Function WP_Block_Templates_Registry::register was called <strong>incorrectly</strong>. Template names must contain a namespace prefix. Example: my-plugin//my-custom-template Please see <a href=\"https://developer.wordpress.org/advanced-administration/debug/debug-wordpress/\">Debugging in WordPress</a> for more information. (This message was added in version 6.7.0.) (wp-includes/functions.php:6114)\ntook 18.3s",
+          "isError": false
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "text": "",
+      "toolCalls": [
+        {
+          "id": "call_55",
+          "name": "submit",
+          "input": {
+            "php": "8.2",
+            "probe": "$template_name = 'myplugin//single-event_listing';\n$registry = WP_Block_Templates_Registry::get_instance();\n$result = $registry->register($template_name, array('post_types' => array('event_listing')));\nif (is_wp_error($result)) {\n    repro_result(true, 'Error: ' . $result->get_error_message());\n} else {\n    repro_result(false, 'Template registered successfully');\n}",
+            "steps": [],
+            "summary": "The register_block_template function returns a WP_Error when attempting to register a template with a namespace prefix that does not follow the expected format. The reported template name 'myplugin//single-event_listing' is invalid because it does not use a hyphen in the namespace, while the error message suggests the correct format is 'my-plugin//my-custom-template'.",
+            "wp": "6.7.1"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "results": [
+        {
+          "id": "call_55",
+          "name": "submit",
+          "text": "Accepted.\nverdict: reproduced\nran on: WordPress 6.7.1, PHP 8.2.36\nevidence: Error: Template names must contain a namespace prefix. Example: my-plugin//my-custom-template\nPHP warnings/notices during the probe:\n  Notice: Function WP_Block_Templates_Registry::register was called <strong>incorrectly</strong>. Template names must contain a namespace prefix. Example: my-plugin//my-custom-template Please see <a href=\"https://developer.wordpress.org/advanced-administration/debug/debug-wordpress/\">Debugging in WordPress</a> for more information. (This message was added in version 6.7.0.) (wp-includes/functions.php:6114)\ntook 21.1s",
+          "isError": false
+        }
+      ]
+    }
+  ]
+}

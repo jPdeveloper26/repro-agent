@@ -65,6 +65,21 @@ The run also exposed four problems in the harness itself. They are fixed in the 
 - **Reversed line ranges.** When the model asked `read_core_file` for an end line before the start line, it got an empty range ("lines 380-250").
 - **Error locations.** PHP errors in the probe pointed to Playground's internal `eval.php` line numbers rather than to the probe's own lines.
 
+## Rerun on version 0.2.1
+
+Version 0.2.1 refuses an attempt that already ran without reproducing, stops a case after three refused repeats in a row ("stuck"), and fixes the four harness problems above. Same model, same settings ([results](ollama_qwen3_8b_v0.2.1/)):
+
+| | 0.1.0 | 0.2.1 |
+|---|---|---|
+| Resolved | 0 of 10 | **1 of 10** |
+| False positives caught by the hidden check | 1 | 0 |
+| Total time | 4.7 hours | 2.4 hours |
+| Cases ended as stuck | (no such stop) | 7 |
+
+The resolved case is `block-template-cpt-underscore`. The probe registers `myplugin//single-event_listing` through the block template registry on 6.7.1, gets the real error ("Template names must contain a namespace prefix"), and the same blueprint registers the template fine on 6.7.2. In the first run the model spent all 15 runs on a probe that called a function that doesn't exist.
+
+Two cautions. One resolved case is too few to credit any single change: the clearer error locations, the refusals and plain variation in what the model writes could each explain it. And seven of ten cases ended as stuck, so the model still doesn't use feedback well. What 0.2.1 clearly changes is cost: half the time for the same model, because loops end after three refusals instead of running to the limit.
+
 ## Next
 
-The next version fixes those problems and refuses to rerun an attempt the agent has already run, telling it to change something instead. Then the same model runs again, to see how much of the gap is the loop and how much is the model.
+The useful comparison now is a stronger model on the same ten cases. Qwen3 8B mostly fails at writing a probe that works and at changing course after an error, and the harness can't fix that for it.

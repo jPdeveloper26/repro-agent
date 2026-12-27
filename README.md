@@ -72,7 +72,7 @@ Ten real WordPress core bugs, each fixed in a point release. The reports are wri
 
 ### First baseline: Qwen3 8B
 
-Run locally on CPU through Ollama: **resolved 0 of 10** ([write-up](evals/results/baseline-qwen3-8b.md)). Of 107 attempts it made, only 32 were different from an earlier one: in four cases it sent the same failing attempt 14 to 16 times. Its one accepted reproduction was a probe that never made the request it claimed to check, so it said "reproduced" on the fixed release too, and the hidden check rejected it. The run also exposed four harness problems, fixed in version 0.2.0 along with a guard against repeated attempts.
+Run locally on CPU through Ollama: **resolved 0 of 10** ([write-up](evals/results/baseline-qwen3-8b.md)). Of 107 attempts it made, only 32 were different from an earlier one: in four cases it sent the same failing attempt 14 to 16 times. Its one accepted reproduction was a probe that never made the request it claimed to check, so it said "reproduced" on the fixed release too, and the hidden check rejected it. On version 0.2.1, which refuses repeated attempts, stops stuck loops and fixes four harness problems that run exposed, the same model **resolved 1 of 10** in half the time (2.4 hours instead of 4.7), with a genuine reproduction of the block template bug.
 
 ## Usage
 
