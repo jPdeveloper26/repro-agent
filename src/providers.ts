@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { Agent, fetch as undiciFetch } from "undici";
 
 // A small provider-neutral chat format, so the agent loop runs the same on Claude and on
 // local models through Ollama.
@@ -96,14 +97,19 @@ export interface OllamaOptions {
     fetchImpl?: typeof fetch;
 }
 
+// Local models on CPU can take more than five minutes for one long turn, which is
+// longer than fetch's default response timeout, so Ollama requests don't time out.
+const NO_TIMEOUT = new Agent({ headersTimeout: 0, bodyTimeout: 0 });
+
 export function ollamaProvider(model: string, options: OllamaOptions = {}): Provider {
     const host = (options.host ?? process.env.OLLAMA_HOST ?? "http://127.0.0.1:11434").replace(/\/$/, "");
-    const doFetch = options.fetchImpl ?? fetch;
+    const doFetch = options.fetchImpl ?? (undiciFetch as unknown as typeof fetch);
     let counter = 0;
     return {
         label: `ollama:${model}`,
         async chat(system, messages, tools) {
             const response = await doFetch(`${host}/api/chat`, {
+                dispatcher: NO_TIMEOUT,
                 method: "POST",
                 headers: { "content-type": "application/json" },
                 body: JSON.stringify({
@@ -117,7 +123,7 @@ export function ollamaProvider(model: string, options: OllamaOptions = {}): Prov
                     })),
                     messages: [{ role: "system", content: system }, ...messages.flatMap(toOllama)],
                 }),
-            });
+            } as RequestInit);
             if (!response.ok) throw new Error(`Ollama returned HTTP ${response.status}: ${(await response.text()).slice(0, 300)}`);
             const data = (await response.json()) as {
                 message?: { content?: string; tool_calls?: Array<{ function: { name: string; arguments: unknown } }> };

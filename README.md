@@ -41,7 +41,9 @@ An attempt has four parts:
 | `steps` | Blueprint steps before the probe, e.g. `writeFile` for an mu-plugin that runs on `plugins_loaded`, `setSiteOptions`, `installPlugin` |
 | `probe` | PHP that runs after WordPress loads and calls `repro_result(true, "evidence")` or `repro_result(false, "what happened instead")` |
 
-The probe runs inside a wrapper ([src/probe.ts](src/probe.ts)) that records PHP warnings, notices and fatal errors, so the agent sees what actually happened. An uncaught error is reported as a broken probe, not as a reproduction.
+The probe runs inside a wrapper ([src/probe.ts](src/probe.ts)) that records PHP warnings, notices and fatal errors, with line numbers in the probe's own terms, so the agent sees what actually happened. An uncaught error is reported as a broken probe, not as a reproduction.
+
+An attempt that already ran without reproducing is not run again: the agent is told which run it repeats and asked to change something. The first baseline showed why. Qwen3 8B sent the same failing attempt up to 16 times, using its whole budget. `--allow-repeats` restores the old behavior for comparisons.
 
 ### Keeping reproductions honest
 
@@ -70,7 +72,7 @@ Ten real WordPress core bugs, each fixed in a point release. The reports are wri
 
 ### First baseline: Qwen3 8B
 
-Run locally on CPU through Ollama: **resolved 0 of 10** ([write-up](evals/results/baseline-qwen3-8b.md)). Of 107 attempts it made, only 32 were different from an earlier one: in four cases it sent the same failing attempt 14 to 16 times. Its one accepted reproduction was a probe that never made the request it claimed to check, so it said "reproduced" on the fixed release too, and the hidden check rejected it. The run also exposed four harness problems, fixed in the next version.
+Run locally on CPU through Ollama: **resolved 0 of 10** ([write-up](evals/results/baseline-qwen3-8b.md)). Of 107 attempts it made, only 32 were different from an earlier one: in four cases it sent the same failing attempt 14 to 16 times. Its one accepted reproduction was a probe that never made the request it claimed to check, so it said "reproduced" on the fixed release too, and the hidden check rejected it. The run also exposed four harness problems, fixed in version 0.2.0 along with a guard against repeated attempts.
 
 ## Usage
 
@@ -98,7 +100,7 @@ npm run eval -- --ollama qwen3:8b      # score a model; results saved per case
 npm run eval -- --model claude-sonnet-5-6 --cases export-null-meta-value
 ```
 
-A case is **resolved** when the submitted blueprint was accepted and is clean on the hidden fixed release. Interrupted runs pick up where they stopped; `--rerun` starts over.
+A case is **resolved** when the submitted blueprint was accepted and is clean on the hidden fixed release. Results are saved per case under `evals/results/<model>_v<version>/`, so interrupted runs pick up where they stopped (`--rerun` starts over) and a new version of the agent never reuses an old version's results.
 
 ## Tests
 

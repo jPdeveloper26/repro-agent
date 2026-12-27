@@ -70,6 +70,7 @@ export interface Submission extends Attempt {
 
 export interface ToolState {
     runs: number;
+    repeatsRefused: number;
     accepted?: { submission: Submission; result: RunResult };
 }
 
@@ -92,10 +93,16 @@ export function toAttempt(input: Record<string, unknown>): Attempt {
     };
 }
 
-export function createToolHandler(options: { run?: Runner; runOptions?: RunOptions; maxRuns?: number } = {}) {
+// Two attempts are the same if they would run the same thing; whitespace in the probe doesn't count.
+export function attemptKey(attempt: Attempt): string {
+    return JSON.stringify([attempt.wp.trim().replace(/^(\d+\.\d+)\.0$/, "$1"), attempt.php, attempt.steps, attempt.probe.replace(/\s+/g, " ").trim()]);
+}
+
+export function createToolHandler(options: { run?: Runner; runOptions?: RunOptions; maxRuns?: number; allowRepeats?: boolean } = {}) {
     const run = options.run ?? runAttempt;
     const maxRuns = options.maxRuns ?? 15;
-    const state: ToolState = { runs: 0 };
+    const state: ToolState = { runs: 0, repeatsRefused: 0 };
+    const history = new Map<string, { run: number; verdict: string }>();
 
     async function handle(name: string, input: Record<string, unknown>): Promise<{ text: string; isError: boolean }> {
         try {
@@ -106,10 +113,22 @@ export function createToolHandler(options: { run?: Runner; runOptions?: RunOptio
                 return { text: await searchCore(String(input.wp), String(input.pattern ?? ""), String(input.path ?? "")), isError: false };
             }
             if (name === "try_repro" || name === "submit") {
+                const attempt = toAttempt(input);
+                const key = attemptKey(attempt);
+                const previous = history.get(key);
+                // Rerunning an attempt that didn't reproduce gives the same result, so it is refused
+                // without using a run. Submitting one that did reproduce is fine.
+                if (previous && previous.verdict !== "reproduced" && !options.allowRepeats) {
+                    state.repeatsRefused++;
+                    return {
+                        text: `Not run: this is the same attempt as run ${previous.run}, which gave "${previous.verdict}". Running it again gives the same result. Read that run's output, then change the probe, the setup steps or the version.`,
+                        isError: true,
+                    };
+                }
                 if (state.runs >= maxRuns) return { text: `The budget of ${maxRuns} runs is used up. Stop and explain what you found.`, isError: true };
                 state.runs++;
-                const attempt = toAttempt(input);
                 const result = await run(attempt, options.runOptions ?? {});
+                if (result.verdict !== "invalid") history.set(key, { run: state.runs, verdict: result.verdict });
                 const text = formatResult(result);
                 if (name === "try_repro") return { text, isError: result.verdict === "invalid" || result.verdict === "setup_failed" };
                 if (result.verdict === "reproduced") {

@@ -4,7 +4,8 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { type Attempt, setupBlueprint, validateAttempt } from "./blueprint.ts";
-import { ensureWordPress } from "./wordpress.ts";
+import { probeLocation } from "./probe.ts";
+import { ensureWordPress, normalizeVersion } from "./wordpress.ts";
 
 export type Verdict = "reproduced" | "not_reproduced" | "probe_crashed" | "no_verdict" | "setup_failed" | "invalid";
 
@@ -32,6 +33,7 @@ const CLI = join(dirname(require.resolve("@wp-playground/cli/package.json")), "w
 
 export async function runAttempt(attempt: Attempt, options: RunOptions = {}): Promise<RunResult> {
     const started = Date.now();
+    attempt = { ...attempt, wp: normalizeVersion(String(attempt.wp ?? "")) };
     const problems = validateAttempt(attempt);
     if (problems.length) {
         return { verdict: "invalid", error: problems.join("\n"), warnings: [], durationMs: 0 };
@@ -59,12 +61,13 @@ export async function runAttempt(attempt: Attempt, options: RunOptions = {}): Pr
         const { code, log, timedOut } = await runCli(args, work, options.timeoutMs ?? 180_000);
         const resultFile = join(outDir, "result.json");
         if (existsSync(resultFile)) {
-            const data = JSON.parse(readFileSync(resultFile, "utf8")) as Partial<RunResult>;
+            const data = JSON.parse(readFileSync(resultFile, "utf8")) as Partial<RunResult> & { file?: string; line?: number };
+            const where = probeLocation(data.file, data.line);
             return {
                 verdict: (data.verdict as Verdict) ?? "no_verdict",
                 evidence: data.evidence,
-                error: data.error ? `${data.error}${(data as { file?: string }).file ? ` in ${(data as { file?: string }).file}:${(data as { line?: number }).line}` : ""}` : undefined,
-                warnings: data.warnings ?? [],
+                error: data.error ? `${data.error}${where ? ` (${where})` : ""}` : undefined,
+                warnings: (data.warnings ?? []).map((w) => (/eval\.php$/.test(w.file ?? "") ? { ...w, file: probeLocation(w.file, w.line), line: undefined } : w)),
                 output: data.output || undefined,
                 wp: data.wp,
                 php: data.php,
@@ -155,7 +158,7 @@ export function formatResult(result: RunResult): string {
     if (result.error) lines.push(`error: ${result.error}`);
     if (result.warnings.length) {
         lines.push("PHP warnings/notices during the probe:");
-        for (const w of result.warnings) lines.push(`  ${w.level}: ${w.message}${w.file ? ` (${w.file}:${w.line})` : ""}`);
+        for (const w of result.warnings) lines.push(`  ${w.level}: ${w.message}${w.file ? ` (${w.file}${w.line != null ? `:${w.line}` : ""})` : ""}`);
     }
     if (result.output) lines.push(`output:\n${result.output}`);
     if (result.log) lines.push(`Playground log (last lines):\n${result.log}`);

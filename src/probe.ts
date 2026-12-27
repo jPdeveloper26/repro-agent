@@ -124,3 +124,14 @@ ${body}
 }
 `;
 }
+
+// Playground runs the wrapper as /internal/eval.php, so PHP reports wrapper line numbers.
+// This turns them into the probe's own line numbers.
+export function probeLocation(file: string | undefined, line: number | undefined): string | undefined {
+    if (!file || line == null) return file ? file : undefined;
+    if (!/eval\.php$/.test(file)) return `${file}:${line}`;
+    const marker = "__REPRO_PROBE_BODY__";
+    const offset = wrapProbe(marker).split("\n").indexOf(marker);
+    const probeLine = line - offset;
+    return probeLine >= 1 ? `probe line ${probeLine}` : "the probe wrapper";
+}

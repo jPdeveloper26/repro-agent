@@ -15,8 +15,10 @@ export async function readCoreFile(version: string, path: string, startLine = 1,
     const file = resolveInside(root, path);
     if (!file || !existsSync(file) || !statSync(file).isFile()) return `No file ${path} in WordPress ${version}.`;
     const lines = readFileSync(file, "utf8").split("\n");
-    const start = Math.max(1, Math.floor(startLine));
-    const end = Math.min(lines.length, Math.floor(endLine ?? start + 149), start + 249);
+    const start = Math.max(1, Math.floor(Number.isFinite(startLine) ? startLine : 1));
+    if (start > lines.length) return `${path} in WordPress ${version} has only ${lines.length} lines.`;
+    const requestedEnd = endLine != null && Number.isFinite(endLine) && endLine >= start ? Math.floor(endLine) : start + 149;
+    const end = Math.min(lines.length, requestedEnd, start + 249);
     const body = lines
         .slice(start - 1, end)
         .map((line, index) => `${String(start + index).padStart(5)}  ${line}`)

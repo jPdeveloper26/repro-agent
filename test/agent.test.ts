@@ -47,7 +47,7 @@ test("a reproduced submit ends the run", async () => {
 
 test("a submit that doesn't reproduce is refused and the agent can continue", async () => {
     const verdicts: RunResult["verdict"][] = ["not_reproduced", "reproduced"];
-    const provider = scripted([call("submit", { ...attempt, summary: "a" }, "s1"), call("submit", { ...attempt, summary: "b" }, "s2")]);
+    const provider = scripted([call("submit", { ...attempt, summary: "a" }, "s1"), call("submit", { ...attempt, probe: "repro_result( true, 'second try' );", summary: "b" }, "s2")]);
     const result = await reproduce("report", { provider, run: async (a) => fakeRun(verdicts.shift()!)(a) });
     assert.equal(result.stoppedBy, "accepted");
     assert.equal(result.accepted?.submission.summary, "b");
@@ -57,7 +57,7 @@ test("a submit that doesn't reproduce is refused and the agent can continue", as
 });
 
 test("the run budget is enforced", async () => {
-    const provider = scripted([call("try_repro", attempt, "a"), call("try_repro", attempt, "b"), { text: "I could not reproduce it.", toolCalls: [], usage: { input: 1, output: 1 } }]);
+    const provider = scripted([call("try_repro", attempt, "a"), call("try_repro", { ...attempt, wp: "6.6.1" }, "b"), { text: "I could not reproduce it.", toolCalls: [], usage: { input: 1, output: 1 } }]);
     const result = await reproduce("report", { provider, run: fakeRun("not_reproduced"), maxRuns: 1 });
     assert.equal(result.stoppedBy, "gave_up");
     assert.equal(result.runs, 1);
@@ -81,4 +81,34 @@ test("scoring requires the blueprint to be clean on the fixed version", () => {
     assert.equal(score(accepted, { verdict: "probe_crashed", warnings: [], durationMs: 1 }).resolved, false);
     assert.equal(score({ accepted: undefined }).resolved, false);
     assert.equal(summarize([{ id: "a", ...score(accepted, { verdict: "not_reproduced", warnings: [], durationMs: 1 }) }, { id: "b", ...score({}) }]), "resolved 1/2, accepted 1, clean on fixed version 1");
+});
+
+test("an attempt that already failed is refused without using a run", async () => {
+    const provider = scripted([
+        call("try_repro", attempt, "a"),
+        call("try_repro", { ...attempt, probe: "repro_result(  true,\n 'boom' );" }, "b"), // same probe, different whitespace
+        call("try_repro", { ...attempt, wp: "6.6.1" }, "c"), // a real change
+        { text: "Done.", toolCalls: [], usage: { input: 1, output: 1 } },
+    ]);
+    let calls = 0;
+    const result = await reproduce("report", { provider, run: async (a) => (calls++, fakeRun("not_reproduced")(a)) });
+    assert.equal(calls, 2);
+    assert.equal(result.runs, 2);
+    assert.equal(result.repeatsRefused, 1);
+    const refused = provider.seen[2]!.at(-1) as Extract<ChatMessage, { role: "tool" }>;
+    assert.match(refused.results[0]!.text, /same attempt as run 1, which gave "not_reproduced"/);
+});
+
+test("submitting an attempt that already reproduced is allowed", async () => {
+    const provider = scripted([call("try_repro", attempt, "a"), call("submit", { ...attempt, summary: "ok" }, "b")]);
+    const result = await reproduce("report", { provider, run: fakeRun("reproduced") });
+    assert.equal(result.stoppedBy, "accepted");
+    assert.equal(result.repeatsRefused, 0);
+});
+
+test("repeats can be allowed, as in version 0.1.0", async () => {
+    const provider = scripted([call("try_repro", attempt, "a"), call("try_repro", attempt, "b"), { text: "x", toolCalls: [], usage: { input: 1, output: 1 } }]);
+    const result = await reproduce("report", { provider, run: fakeRun("not_reproduced"), allowRepeats: true });
+    assert.equal(result.runs, 2);
+    assert.equal(result.repeatsRefused, 0);
 });

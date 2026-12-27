@@ -7,6 +7,7 @@ export interface AgentOptions {
     provider: Provider;
     maxSteps?: number;
     maxRuns?: number;
+    allowRepeats?: boolean;
     maxInputTokens?: number;
     run?: Runner;
     runOptions?: RunOptions;
@@ -22,6 +23,7 @@ export interface AgentResult {
     finalText: string;
     steps: number;
     runs: number;
+    repeatsRefused: number;
     stoppedBy: "accepted" | "gave_up" | "max_steps" | "token_budget" | "provider_error";
     usage: { input: number; output: number };
     transcript: ChatMessage[];
@@ -30,7 +32,7 @@ export interface AgentResult {
 export async function reproduce(report: string, options: AgentOptions): Promise<AgentResult> {
     const maxSteps = options.maxSteps ?? 30;
     const maxInputTokens = options.maxInputTokens ?? 600_000;
-    const tools = createToolHandler({ run: options.run, runOptions: options.runOptions, maxRuns: options.maxRuns });
+    const tools = createToolHandler({ run: options.run, runOptions: options.runOptions, maxRuns: options.maxRuns, allowRepeats: options.allowRepeats });
     const usage = { input: 0, output: 0 };
     const messages: ChatMessage[] = [{ role: "user", text: `Bug report:\n\n${report.trim()}` }];
     let finalText = "";
@@ -40,6 +42,7 @@ export async function reproduce(report: string, options: AgentOptions): Promise<
         finalText,
         steps,
         runs: tools.state.runs,
+        repeatsRefused: tools.state.repeatsRefused,
         stoppedBy,
         usage,
         transcript: messages,

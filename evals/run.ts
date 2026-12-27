@@ -18,6 +18,7 @@ const { values } = parseArgs({
         cases: { type: "string" },
         "max-runs": { type: "string", default: "15" },
         rerun: { type: "boolean", default: false },
+        "allow-repeats": { type: "boolean", default: false },
     },
 });
 
@@ -35,7 +36,9 @@ else {
 }
 
 const selected = values.cases ? CASES.filter((c) => values.cases!.split(",").includes(c.id)) : CASES;
-const runName = provider.label.replace(/[^a-z0-9.-]+/gi, "_");
+// Results are kept per agent version, so a new version never skips cases saved by an old one.
+const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string };
+const runName = `${provider.label.replace(/[^a-z0-9.-]+/gi, "_")}_v${version}${values["allow-repeats"] ? "_allow-repeats" : ""}`;
 const dir = new URL(`./results/${runName}/`, import.meta.url);
 mkdirSync(dir, { recursive: true });
 
@@ -50,7 +53,7 @@ for (const c of selected) {
     }
 
     const started = Date.now();
-    const agent = await reproduce(c.report, { provider, maxRuns: Number(values["max-runs"]) });
+    const agent = await reproduce(c.report, { provider, maxRuns: Number(values["max-runs"]), allowRepeats: values["allow-repeats"] });
     const fixedRun = agent.accepted
         ? await runAttempt({ ...agent.accepted.submission, wp: c.fixed })
         : undefined;
@@ -67,6 +70,7 @@ for (const c of selected) {
                 score: result,
                 stoppedBy: agent.stoppedBy,
                 runs: agent.runs,
+                repeatsRefused: agent.repeatsRefused,
                 steps: agent.steps,
                 usage: agent.usage,
                 seconds: Math.round((Date.now() - started) / 1000),

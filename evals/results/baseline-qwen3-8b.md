@@ -7,11 +7,11 @@
 | Model | `qwen3:8b` through Ollama, thinking off, temperature 0, 16k context |
 | Hardware | Windows desktop, CPU only |
 | Budget per case | 30 model turns, 15 Playground runs |
-| Code | commit `ecd8af7` |
+| Code | version 0.1.0, commit `ecd8af7` |
 | Date | December 26-27, 2026 |
 | Total time | 4.7 hours (11 to 45 minutes per case) |
 
-Raw results, including every transcript, are in [`ollama_qwen3_8b/`](ollama_qwen3_8b/).
+Raw results, including every transcript, are in [`ollama_qwen3_8b_v0.1.0/`](ollama_qwen3_8b_v0.1.0/).
 
 ## Per case
 

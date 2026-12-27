@@ -1,6 +1,6 @@
 {
   "name": "repro-agent",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Turns WordPress bug reports into verified WordPress Playground blueprints, with an eval set of real core bugs",
   "type": "module",
   "license": "MIT",
@@ -18,7 +18,8 @@
     "@anthropic-ai/sdk": "^1.25.0",
     "@wp-playground/blueprints": "^3.1.72",
     "@wp-playground/cli": "^3.1.72",
-    "fflate": "^0.8.4"
+    "fflate": "^0.8.4",
+    "undici": "^8.14.1"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
