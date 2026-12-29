@@ -1,5 +1,7 @@
 # repro-agent
 
+[![Tests](https://github.com/jPdeveloper26/repro-agent/actions/workflows/tests.yml/badge.svg)](https://github.com/jPdeveloper26/repro-agent/actions/workflows/tests.yml)
+
 An agent that turns a WordPress bug report into a verified [WordPress Playground](https://wordpress.org/playground/) blueprint: a one-click environment that shows the bug happening. Every reproduction is run for real before it is accepted, and the eval set checks each one against the release that fixed the bug.
 
 > **How this was built:** Juan Mojica chose the problem and the checks that keep reproductions honest, based on years of triaging WordPress support tickets. Claude (Anthropic's AI model) wrote the code, the dataset reports and reference reproductions, and the tests, and Juan reviewed them.
